@@ -1,0 +1,8 @@
+.env
+.git
+.jj
+node_modules
+**/node_modules
+apps/web/dist
+services/*/dist
+coverage

@@ -1,0 +1,8 @@
+node_modules
+bun.lock
+**/.env
+*.log
+dist
+.tanstack
+services/*/src/generated/prisma
+*.tsbuildinfo

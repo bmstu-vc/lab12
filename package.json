@@ -1,0 +1,33 @@
+{
+  "name": "events",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "services/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "dotenv": "^17.3.1",
+      "fastify": "^5.8.1",
+      "prisma": "^7.4.2",
+      "trpc-to-openapi": "^3.1.0",
+      "zod": "^4.3.6",
+      "@fastify/cors": "^11.2.0",
+      "@prisma/adapter-pg": "^7.4.2",
+      "@prisma/client": "^7.4.2",
+      "@prisma/client-runtime-utils": "^7.4.2",
+      "@scalar/fastify-api-reference": "^1.48.0",
+      "@trpc/client": "^11.11.0",
+      "@trpc/server": "^11.11.0",
+      "@trpc/tanstack-react-query": "^11.11.0"
+    }
+  },
+  "scripts": {
+    "dev:users": "bun run --cwd services/users dev",
+    "db:generate:users": "bun run --cwd services/users prisma:generate",
+    "db:migrate:users": "bun run --cwd services/users prisma:migrate"
+  },
+  "devDependencies": {
+    "bun-types": "^1.3.10"
+  }
+}

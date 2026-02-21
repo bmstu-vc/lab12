@@ -1,0 +1,38 @@
+services:
+  users-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: web2_users
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d web2_users"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - users-db-data:/var/lib/postgresql/data
+
+  users:
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      users-db:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: super-secret-change-me
+      USERS_SERVICE_PORT: 4001
+      USERS_DATABASE_URL: postgresql://postgres:postgres@users-db:5432/web2_users?schema=public
+
+  swagger:
+    image: docker.swagger.io/swaggerapi/swagger-ui
+    restart: unless-stopped
+    depends_on:
+      users:
+        condition: service_started
+
+volumes:
+  users-db-data:
