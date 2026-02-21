@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Event {
+  id                  String             @id @default(cuid())
+  title               String
+  description         String
+  pictureData         Bytes?
+  pictureContentType  String?
+  startsAt            DateTime
+  ticketPriceRub      Int
+  ticketCount         Int
+  ticketLimitPerUser  Int
+  manualReservedTickets Int            @default(0)
+  createdByUserId     String
+  createdByEmail      String
+  reservations        EventReservation[]
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([startsAt])
+}
+
+model EventReservation {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  userEmail String
+  quantity  Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}

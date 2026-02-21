@@ -14,6 +14,21 @@ services:
     volumes:
       - users-db-data:/var/lib/postgresql/data
 
+  events-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: web2_events
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d web2_events"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - events-db-data:/var/lib/postgresql/data
+
   users:
     build:
       context: .
@@ -34,5 +49,19 @@ services:
       users:
         condition: service_started
 
+  events:
+    build:
+      context: .
+      dockerfile: services/events/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      events-db:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: super-secret-change-me
+      EVENTS_SERVICE_PORT: 4002
+      EVENTS_DATABASE_URL: postgresql://postgres:postgres@events-db:5432/web2_events?schema=public
+
 volumes:
   users-db-data:
+  events-db-data:

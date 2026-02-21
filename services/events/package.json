@@ -1,0 +1,33 @@
+{
+  "name": "@services/events",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/server.ts",
+  "types": "src/router.ts",
+  "exports": {
+    "./router": "./src/router.ts"
+  },
+  "scripts": {
+    "dev": "bun --hot src/server.ts",
+    "start": "bun src/server.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "@fastify/cors": "catalog:",
+    "@packages/shared": "workspace:*",
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
+    "@prisma/client-runtime-utils": "catalog:",
+    "@scalar/fastify-api-reference": "catalog:",
+    "@trpc/server": "catalog:",
+    "dotenv": "catalog:",
+    "fastify": "catalog:",
+    "trpc-to-openapi": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.5",
+    "prisma": "catalog:"
+  }
+}
