@@ -62,6 +62,22 @@ services:
       EVENTS_SERVICE_PORT: 4002
       EVENTS_DATABASE_URL: postgresql://postgres:postgres@events-db:5432/web2_events?schema=public
 
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_USERS_TRPC_URL: /users-api/trpc
+        VITE_EVENTS_TRPC_URL: /events-api/trpc
+    restart: unless-stopped
+    depends_on:
+      users:
+        condition: service_started
+      events:
+        condition: service_started
+    ports:
+      - "8080:80"
+
 volumes:
   users-db-data:
   events-db-data:

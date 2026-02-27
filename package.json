@@ -3,6 +3,7 @@
   "private": true,
   "workspaces": {
     "packages": [
+      "apps/*",
       "services/*",
       "packages/*"
     ],
@@ -25,6 +26,7 @@
   "scripts": {
     "dev:users": "bun run --cwd services/users dev",
     "dev:events": "bun run --cwd services/events dev",
+    "dev:web": "bun run --cwd apps/web dev",
     "db:generate:users": "bun run --cwd services/users prisma:generate",
     "db:generate:events": "bun run --cwd services/events prisma:generate",
     "db:generate": "bun run db:generate:users && bun run db:generate:events",
