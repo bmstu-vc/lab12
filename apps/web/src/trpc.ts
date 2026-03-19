@@ -4,13 +4,10 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { EventsRouter } from "@services/events/router";
 import type { UsersRouter } from "@services/users/router";
+import { store } from "./store";
 
 function authHeaders() {
-  if (typeof window === "undefined") {
-    return {};
-  }
-
-  const token = window.localStorage.getItem("token");
+  const token = store.getState().session.token;
   return token ? { authorization: `Bearer ${token}` } : {};
 }
 

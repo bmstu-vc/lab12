@@ -10,6 +10,7 @@
   "dependencies": {
     "@chakra-ui/react": "3.34.0",
     "@emotion/react": "^11.14.0",
+    "@reduxjs/toolkit": "^2.11.2",
     "@services/events": "workspace:*",
     "@services/users": "workspace:*",
     "@tanstack/react-query": "^5.90.21",
@@ -18,7 +19,8 @@
     "@trpc/client": "^11.11.0",
     "@trpc/tanstack-react-query": "^11.11.0",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react-dom": "^19.2.4",
+    "react-redux": "^9.2.0"
   },
   "devDependencies": {
     "@tanstack/router-plugin": "^1.166.2",

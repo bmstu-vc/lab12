@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { createContext, startTransition, useContext, useEffect, useState, type PropsWithChildren } from "react";
+import { createContext, startTransition, useContext, useEffect, type PropsWithChildren } from "react";
 import type { SessionUser } from "../lib/contracts";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { clearSessionState, sessionStorageKey, setSessionToken as setSessionTokenAction, setSessionUser } from "../store/session-slice";
 import { queryClient, usersTrpc } from "../trpc";
 
 type SessionContextValue = {
@@ -13,19 +15,12 @@ type SessionContextValue = {
   clearSession: () => void;
 };
 
-const STORAGE_KEY = "token";
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-function readInitialToken() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  return window.localStorage.getItem(STORAGE_KEY);
-}
-
 export function SessionProvider({ children }: PropsWithChildren) {
-  const [token, setToken] = useState<string | null>(readInitialToken);
+  const dispatch = useAppDispatch();
+  const token = useAppSelector((state) => state.session.token);
+  const user = useAppSelector((state) => state.session.user);
 
   const meQuery = useQuery(
     usersTrpc.me.queryOptions(undefined, {
@@ -37,25 +32,27 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const clearSession = () => {
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(sessionStorageKey);
     }
 
     startTransition(() => {
-      setToken(null);
+      dispatch(clearSessionState());
     });
     queryClient.removeQueries({ queryKey: usersTrpc.me.queryKey() });
+    void queryClient.invalidateQueries();
   };
 
   const setSessionToken = async (nextToken: string) => {
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, nextToken);
+      window.localStorage.setItem(sessionStorageKey, nextToken);
     }
 
     startTransition(() => {
-      setToken(nextToken);
+      dispatch(setSessionTokenAction(nextToken));
+      dispatch(setSessionUser(null));
     });
 
-    await queryClient.invalidateQueries({ queryKey: usersTrpc.me.queryKey() });
+    await queryClient.invalidateQueries();
   };
 
   useEffect(() => {
@@ -66,7 +63,16 @@ export function SessionProvider({ children }: PropsWithChildren) {
     clearSession();
   }, [meQuery.error]);
 
-  const user = (meQuery.data as SessionUser | undefined) ?? null;
+  useEffect(() => {
+    if (!token) {
+      dispatch(setSessionUser(null));
+      return;
+    }
+
+    if (meQuery.data) {
+      dispatch(setSessionUser(meQuery.data as SessionUser));
+    }
+  }, [dispatch, meQuery.data, token]);
 
   return (
     <SessionContext.Provider
