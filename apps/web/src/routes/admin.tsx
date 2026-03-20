@@ -1,4 +1,5 @@
 import { Button, Card, Field, Input, SimpleGrid, Stack, Text, Textarea } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type ChangeEvent } from "react";
@@ -10,11 +11,7 @@ import { readImageFile } from "../lib/file";
 import { fromDateTimeLocalValue } from "../lib/format";
 import { queryClient, eventsTrpc, usersTrpc } from "../trpc";
 
-export const Route = createFileRoute("/admin")({
-  component: AdminPage,
-});
-
-function AdminPage() {
+const AdminPage = observer(function AdminPage() {
   const navigate = useNavigate();
   const session = useSession();
   const [promoteEmail, setPromoteEmail] = useState("");
@@ -288,4 +285,8 @@ function AdminPage() {
       </Stack>
     </Stack>
   );
-}
+});
+
+export const Route = createFileRoute("/admin")({
+  component: AdminPage,
+});

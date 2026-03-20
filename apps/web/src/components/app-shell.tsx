@@ -10,6 +10,7 @@ import {
   Stack,
   Text,
 } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import type { PropsWithChildren } from "react";
 import { useSession } from "./session-provider";
@@ -20,7 +21,7 @@ type NavItem = {
   visible: boolean;
 };
 
-export function AppShell({ children }: PropsWithChildren) {
+export const AppShell = observer(function AppShell({ children }: PropsWithChildren) {
   const navigate = useNavigate();
   const location = useLocation();
   const session = useSession();
@@ -128,4 +129,4 @@ export function AppShell({ children }: PropsWithChildren) {
       </Container>
     </Box>
   );
-}
+});

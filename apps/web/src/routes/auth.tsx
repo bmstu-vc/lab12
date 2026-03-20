@@ -1,16 +1,13 @@
 import { Button, Card, Field, Input, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Notice } from "../components/notice";
 import { useSession } from "../components/session-provider";
-import { queryClient, usersTrpc } from "../trpc";
+import { usersTrpc } from "../trpc";
 
-export const Route = createFileRoute("/auth")({
-  component: AuthPage,
-});
-
-function AuthPage() {
+const AuthPage = observer(function AuthPage() {
   const navigate = useNavigate();
   const session = useSession();
   const [registerName, setRegisterName] = useState("");
@@ -23,7 +20,6 @@ function AuthPage() {
     usersTrpc.register.mutationOptions({
       onSuccess: async (result) => {
         await session.setSessionToken(result.token);
-        await queryClient.invalidateQueries({ queryKey: usersTrpc.me.queryKey() });
         navigate({ to: result.user.role === "ADMIN" ? "/admin" : "/" });
       },
     }),
@@ -33,7 +29,6 @@ function AuthPage() {
     usersTrpc.login.mutationOptions({
       onSuccess: async (result) => {
         await session.setSessionToken(result.token);
-        await queryClient.invalidateQueries({ queryKey: usersTrpc.me.queryKey() });
         navigate({ to: result.user.role === "ADMIN" ? "/admin" : "/" });
       },
     }),
@@ -152,4 +147,8 @@ function AuthPage() {
       </SimpleGrid>
     </Stack>
   );
-}
+});
+
+export const Route = createFileRoute("/auth")({
+  component: AuthPage,
+});

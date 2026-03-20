@@ -1,4 +1,5 @@
 import { AspectRatio, Badge, Button, Card, Field, Image, Input, SimpleGrid, Skeleton, Stack, Text } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -8,11 +9,7 @@ import type { EventRecord } from "../lib/contracts";
 import { buildEventImageSrc, formatEventDate, formatPriceRub } from "../lib/format";
 import { queryClient, eventsTrpc } from "../trpc";
 
-export const Route = createFileRoute("/events/$eventId")({
-  component: EventPage,
-});
-
-function EventPage() {
+const EventPage = observer(function EventPage() {
   const navigate = useNavigate();
   const session = useSession();
   const { eventId } = Route.useParams();
@@ -141,7 +138,11 @@ function EventPage() {
       </SimpleGrid>
     </Stack>
   );
-}
+});
+
+export const Route = createFileRoute("/events/$eventId")({
+  component: EventPage,
+});
 
 type BoxStatProps = {
   label: string;

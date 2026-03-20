@@ -1,4 +1,5 @@
 import { Box, Button, Input, SimpleGrid, Skeleton, Stack, Text } from "@chakra-ui/react";
+import { observer } from "mobx-react-lite";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
@@ -9,11 +10,7 @@ import type { EventRecord } from "../lib/contracts";
 import { formatEventDate } from "../lib/format";
 import { eventsTrpc } from "../trpc";
 
-export const Route = createFileRoute("/")({
-  component: HomePage,
-});
-
-function HomePage() {
+const HomePage = observer(function HomePage() {
   const navigate = useNavigate();
   const session = useSession();
   const [search, setSearch] = useState("");
@@ -130,4 +127,8 @@ function HomePage() {
       )}
     </Stack>
   );
-}
+});
+
+export const Route = createFileRoute("/")({
+  component: HomePage,
+});
